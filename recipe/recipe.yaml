@@ -26,8 +26,6 @@ source:
       - patches/0005-fix-windows-shared-library-boundaries.patch
       # Build Filagui against the selected consumer-compatible ImGui sources.
       - patches/0006-use-selected-imgui-source.patch
-      # Use the current ImDrawData API required by Dear ImGui 1.92.9 docking.
-      - patches/0007-use-current-imgui-command-list-api.patch
       # Remove with the shared-library patch, or when upstream supports
       # building gltfio shared (google/filament#1075).
       - patches/0008-build-shared-gltfio-core.patch
