@@ -3,7 +3,7 @@ schema_version: 1
 context:
   name: filament
   version: "1.82.0"
-  build_number: 0
+  build_number: 1
   imgui_version: "1.92.9"
   python: "3.12"
 
@@ -37,6 +37,9 @@ source:
       # compare against the copy each array captured. Remove with the shared-library
       # patch, or when upstream stops identifying unallocated pages by that address.
       - patches/0010-compare-sparse-paged-array-against-own-zero-page.patch
+      # Avoid libstdc++ wait_until(steady_clock::time_point::max()) deadlock in
+      # OpenGLDriver::fenceWait().
+      - patches/0011-avoid-wait-until-time-point-max-in-wait-for-fence.patch
   # Build Filagui and test its consumer-supplied ImGui contract against docking.
   - url: https://github.com/ocornut/imgui/archive/refs/tags/v${{ imgui_version }}-docking.tar.gz
     sha256: 61f2ec7ef19702e47689b77cc602e3aeeda423941bfbc5d8ecb6a02d05a9dd73

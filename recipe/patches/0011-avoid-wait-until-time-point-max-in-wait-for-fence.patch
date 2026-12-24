@@ -1,0 +1,29 @@
+From: Diego Ferigo <dgferigo@gmail.com>
+Date: Wed, 23 Dec 2026 11:20:00 +0100
+Subject: [PATCH] Avoid wait_until(time_point::max()) in DriverBase::waitForFence
+
+In libstdc++, std::condition_variable::wait_until with
+std::chrono::steady_clock::time_point::max() overflows or spins while
+holding mFenceMutex, deadlocking OpenGLDriver::fenceWait against
+FEngine::loop's signalFence(). Delegate to the untimed waitForFence()
+overload when until is time_point::max().
+---
+ filament/backend/src/DriverBase.h | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/filament/backend/src/DriverBase.h b/filament/backend/src/DriverBase.h
+index 1111111..2222222 100644
+--- a/filament/backend/src/DriverBase.h
++++ b/filament/backend/src/DriverBase.h
+@@ -388,6 +388,9 @@ protected:
+      */
+     template<typename Predicate>
+     FenceStatus waitForFence(Predicate predicate, std::chrono::steady_clock::time_point const until) {
++        if (until == std::chrono::steady_clock::time_point::max()) {
++            return waitForFence(predicate);
++        }
+         utils::UniqueLock lock(mFenceMutex);
+         bool errorObserved = false;
+         bool timeout = false;
+-- 
+2.43.0
